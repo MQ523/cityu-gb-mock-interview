@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CityU BBA Global Business</title>
+  <style>
+    :root {
+      /* 题库手册：奶油底 #FBF6E9、紫 #750F6D、金 #DDA300、墨 #221815 */
+      --bg: #fbf6e9;
+      --paper: #ffffff;
+      --ink: #221815;
+      --muted: #6b6258;
+      --faint: #8a8178;
+      --line: #e6dcc8;
+      --accent: #750f6d;
+      --accent-soft: #f8f0f6;
+      --accent-hover: #5a0b54;
+      --gold: #dda300;
+      --warn: #8a5a00;
+      --warn-soft: #f8efd4;
+      --ok: #1d5c45;
+      --ok-soft: #e6f3ed;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    button, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-end;
+      padding: 18px 24px 14px;
+      border-bottom: 2px solid var(--gold);
+    }
+    .kicker {
+      margin: 0 0 2px;
+      color: var(--accent);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+    h1 {
+      margin: 0;
+      color: var(--accent);
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .meta { margin: 0; color: var(--muted); font-size: 13px; text-align: right; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 28px 24px 48px; }
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 22px 26px 18px;
+    }
+    .start { min-height: calc(100vh - 140px); display: flex; flex-direction: column; justify-content: center; }
+    .start p { max-width: 36em; color: var(--muted); }
+    .btn.large { padding: 12px 22px; font-size: 16px; }
+    .stage { display: flex; flex-direction: column; }
+    .stage-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .role {
+      display: inline-block;
+      border: 1px solid var(--line);
+      padding: 2px 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .clock-label { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    .timer {
+      font-variant-numeric: tabular-nums;
+      font-size: 56px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      font-weight: 560;
+    }
+    .timer.is-warn { color: var(--warn); }
+    .timer-caption { margin: 4px 0 0; text-align: right; color: var(--muted); font-size: 12px; }
+    .line {
+      margin: 28px 0 12px;
+      font-family: "Iowan Old Style", Palatino, "Palatino Linotype", "Songti SC", serif;
+      font-size: 32px;
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+      max-width: 18em;
+    }
+    .note { margin: 0; color: var(--muted); max-width: 40em; }
+    .banner {
+      margin: 16px 0 0;
+      padding: 8px 10px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-size: 13px;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 22px; }
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      padding: 8px 12px;
+    }
+    .btn:hover { border-color: #c4b48a; }
+    .btn:disabled { color: var(--faint); cursor: default; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .keys { margin: 10px 0 0; color: var(--faint); font-size: 12px; }
+    kbd {
+      font-family: inherit;
+      border: 1px solid var(--line);
+      padding: 0 4px;
+      font-size: 11px;
+    }
+    .hint { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+    .topic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .topic {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+    }
+    .topic strong { display: block; font-weight: 650; }
+    .topic .q { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .topic .star { color: var(--gold); margin-left: 4px; }
+    .topic.is-current { background: var(--accent-soft); border-color: var(--gold); }
+    .topic.is-current strong { color: var(--accent); }
+    .listen { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    .follow {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid var(--line);
+      padding: 8px;
+      margin-bottom: 6px;
+    }
+    .follow b { display: block; font-weight: 650; font-size: 13px; margin-bottom: 4px; }
+    .follow.is-current { border-color: var(--accent); background: var(--accent-soft); }
+    .score-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin: 0 0 8px; }
+    .score-head h2 { font-size: 18px; }
+    .dims { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; }
+    .dim p { margin: 2px 0 8px; color: var(--muted); font-size: 13px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      padding: 5px 10px;
+    }
+    .pill.is-current { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .debrief { margin-top: 14px; padding: 12px 14px; background: var(--warn-soft); color: var(--warn); }
+    .debrief.ok { background: var(--ok-soft); color: var(--ok); }
+    .debrief strong { display: block; margin-bottom: 4px; }
+    textarea {
+      width: 100%;
+      margin-top: 8px;
+      min-height: 96px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      resize: vertical;
+    }
+    .sum { margin: 0; font-variant-numeric: tabular-nums; }
+    @media (max-width: 720px) {
+      header, .meta { text-align: left; }
+      header { flex-direction: column; align-items: flex-start; }
+      .line { font-size: 26px; }
+      .dims, .topic-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <p class="kicker">港创国际教育</p>
+      <h1>CityU BBA Global Business</h1>
+    </div>
+    <p class="meta">Tiffany · 12 月 15 日周二 10:00<br />报到 9:45 · 约 20 分钟 · 显示名 DONG Leyu（61682782）</p>
+  </header>
+
+  <section id="screen-start" class="wrap start">
+    <div class="panel">
+      <h2 style="font-size: 18px">准备好了就开始</h2>
+      <p>个人问题会按顺序出现。到小组讨论时，再从 10 道题里选一道。</p>
+      <div class="controls">
+        <button class="btn primary large" id="begin" type="button">Start</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-live" class="wrap" hidden>
+    <div class="panel stage">
+      <div class="stage-top">
+        <div>
+          <span class="role" id="role"></span>
+          <p class="clock-label" id="clockLabel"></p>
+        </div>
+        <div id="timer-box">
+          <div class="timer" id="timer" aria-live="polite">0:20</div>
+          <p class="timer-caption" id="timerCaption"></p>
+        </div>
+      </div>
+      <p class="line" id="line"></p>
+      <p class="note" id="note"></p>
+      <p class="listen" id="listen" hidden></p>
+      <p class="banner" id="banner" hidden></p>
+      <div id="follow-box" hidden>
+        <p class="hint" style="margin-top: 22px">这些是面试官可能会追问的题目，可以尝试一句话回答。</p>
+        <div id="follows"></div>
+      </div>
+      <div class="controls" id="controls"></div>
+      <p class="keys"><span id="keys-timer"><kbd>空格</kbd> 计时　</span><kbd>←</kbd> <kbd>→</kbd> 上一题、下一题</p>
+    </div>
+  </section>
+
+  <section id="screen-pick" class="wrap" hidden>
+    <div class="panel">
+      <h2 style="font-size: 18px">选一道小组讨论题</h2>
+      <p class="hint">点一道就进入讨论。打了星的还可以再练。</p>
+      <div class="topic-grid" id="topics"></div>
+      <div class="controls">
+        <button class="btn" id="back-personal" type="button">返回上一题</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-score" class="wrap" hidden>
+    <div class="panel">
+      <p class="line">Thank you, Tiffany. That is the end of the interview.</p>
+      <p class="note">练习结束。给自己打分，并把这道题标成练过。</p>
+      <div class="score-head" style="margin-top: 22px">
+        <h2>给自己打分</h2>
+        <p class="sum" id="sum"></p>
+      </div>
+      <p class="hint" id="score-topic"></p>
+      <div class="dims" id="dims"></div>
+      <div id="debrief"></div>
+      <h2 style="margin-top: 18px">我的笔记</h2>
+      <textarea id="notes" placeholder="记下哪一句是你自己想到的，哪一句像在背。下次打开只看这几行。"></textarea>
+      <div class="controls">
+        <button class="btn primary" id="mark" type="button">标记练过</button>
+        <button class="btn" id="again" type="button">再练一道讨论题</button>
+        <button class="btn" id="restart" type="button">从头开始</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const TOPICS = [
+      { short: "成功要素", q1: "What makes a business successful?", peerA: "Can I jump in? I think a good product is enough. If the product is excellent, customers will come by themselves.", peerB: "I see it differently. Marketing matters more. Plenty of average products do well because people see them everywhere.", close: "We have about one minute. Tiffany, could you summarise what a successful business needs?", listen: "你要说到客户价值，并接住「好产品就够了」或「营销更重要」。收束时给一个优先级。" },
+      { short: "创新与稳定", q1: "Which is more important for a company, innovation or stability?", peerA: "Can I jump in? Companies should always innovate. If they stay the same, competitors will pass them.", peerB: "I see it differently. Innovation is risky. A business that stays profitable and predictable is better.", close: "One minute left. Tiffany, where did we land on innovation and stability?", listen: "不要停在 both are important。你要说清什么时候该变、什么该稳住。" },
+      { short: "全球品牌", q1: "Why do some brands become global brands?", peerA: "Can I jump in? They succeed because they stay exactly the same everywhere. Look at Apple.", peerB: "I see it differently. McDonald's changes the menu in each country, so being the same cannot be the reason.", close: "Tiffany, please summarise. What helps a brand go global?", listen: "选一个品牌，讲清保留了什么、改了什么。要说到信任或辨识度。" },
+      { short: "当下挑战", q1: "What is the biggest challenge facing businesses today?", peerA: "Can I jump in? Artificial intelligence is the biggest challenge, because it will replace a lot of jobs.", peerB: "I see it differently. The economy is the real problem. If customers have less money, technology is secondary.", close: "One minute. Tiffany, what should we say is the main challenge, and why?", listen: "只选一个挑战，并说它怎样影响客户和成本。" },
+      { short: "人工智能", q1: "Is artificial intelligence more of an opportunity or a threat for business?", peerA: "Can I jump in? It is a huge opportunity. It makes work faster and cheaper, so every company should invest as much as it can.", peerB: "I see it differently. It will take people's jobs. Companies should slow down and protect employees.", close: "Tiffany, summarise our view. Should a business invest heavily, and on what condition?", listen: "把机会放在效率上，同时给「尽量多投」加一个条件。" },
+      { short: "年轻消费者", q1: "What do young consumers care about most?", peerA: "Can I jump in? Young people mostly care about price. Make it cheap and they will buy.", peerB: "I see it differently. They care about social media. If a product is everywhere online, price hardly matters.", close: "One minute. Tiffany, what should a company actually do?", listen: "把价格和社交媒体放回体验、便利或品牌价值观，并说出公司可以做的一件事。" },
+      { short: "可持续", q1: "Is sustainability a cost or a competitive advantage?", peerA: "Can I jump in? It is mainly a cost. Small companies cannot afford to be green.", peerB: "I see it differently. Customers will always pay more for green products, so it is an easy advantage.", close: "Tiffany, summarise. Should companies invest more in sustainability?", listen: "承认有些成本是真的，同时不要同意顾客总会为绿色多付钱。" },
+      { short: "质量与营销", q1: "Which is more important, product quality or marketing?", peerA: "Can I jump in? Marketing is more important. If nobody hears about the product, quality does nothing.", peerB: "I see it differently. Quality is everything. A good product sells itself.", close: "Tiffany, if we were advising a company, what should it prioritise?", listen: "营销带来第一次尝试，质量决定会不会再来。要说明营销补不了持续的质量问题。" },
+      { short: "利润与责任", q1: "Should a business put profit or social responsibility first?", peerA: "Can I jump in? A business exists to make profit. Social projects can wait until the company is rich.", peerB: "I see it differently. Society should come first, even if the company loses money.", close: "Tiffany, how should a business balance the two?", listen: "说明利润和责任会互相影响。给一个边界：不是每一个社会项目都该做。" },
+      { short: "领导者", q1: "What makes a good business leader?", peerA: "Can I jump in? The leader should be the person with the best ideas, and the team should follow.", peerB: "I see it differently. A good leader stays friendly and lets everyone decide. Conflict is a bad sign.", close: "Tiffany, summarise the qualities we would want in a leader.", listen: "分清友善和负责任。收束时说两三条能看见的行为。" }
+    ];
+
+    const PERSONAL = [
+      { role: "面试官说", pill: "开场", seconds: 20, note: "", line: "I will ask three questions, and then we will have a group discussion. Tiffany, let's begin." },
+      { role: "面试官问你", pill: "介绍", seconds: 60, note: "点「开始计时」，用英文说 45–60 秒。", line: "Could you briefly introduce yourself?" },
+      { role: "面试官问你", pill: "城大", seconds: 70, note: "只选一个项目特点，并说你要用它做什么。海外交流、企业咨询项目、跨文化商业，三选一。不要背专业介绍，也不要把哥大双学位当成唯一理由。", line: "Why Global Business at City University of Hong Kong?" },
+      { role: "面试官问你", pill: "挫折", seconds: 90, note: "优先讲早餐摊：两次结果不同，第二次没有到盈亏平衡。定价、成本、支付方式、推广，至少讲清两个。如果重新来，希望做哪些改进获得更好的效果。", line: "Tell us about a business challenge you faced and what you learned from it." },
+      { role: "面试官说", pill: "转入", seconds: 25, note: "", line: "Thank you. We will now discuss one question as a group." }
+    ];
+
+    const FOLLOWS = [
+      { for: "介绍", when: "如果你说得太泛、没有例子", line: "You mentioned customers. Can you give one example?" },
+      { for: "介绍", when: "如果你没说明为什么读商科", line: "Why business, rather than another subject you study in the IB?" },
+      { for: "介绍", when: "如果你没说到以后做什么", line: "What do you want to do after university?" },
+      { for: "城大", when: "如果你的理由可以套到任何商学院", line: "You could study business in many places. Why this programme?" },
+      { for: "城大", when: "如果你开始背专业介绍", line: "Which part of the programme would you actually use, and for what?" },
+      { for: "城大", when: "如果你只把哥大双学位当理由", line: "Is the Columbia joint degree your main reason for choosing CityU?" },
+      { for: "挫折", when: "如果你没讲清第二次失败", line: "What exactly went wrong the second time?" },
+      { for: "挫折", when: "如果你没有说出改法", line: "If you ran it again next week, what would you change first?" },
+      { for: "挫折", when: "如果你没提到团队", line: "How did the team react when you missed break-even?" }
+    ];
+
+    const DIMS = [
+      { id: "biz", name: "商业理解", hint: "你有没有从客户、成本、竞争里至少说到两个" },
+      { id: "logic", name: "逻辑", hint: "你有没有一个判断，而不是把要点念成清单" },
+      { id: "team", name: "协作", hint: "你有没有接过别人的话再往下说" },
+      { id: "init", name: "主动", hint: "你有没有在该推进时开口，而不是抢完整场或一直不说" },
+      { id: "judge", name: "判断", hint: "你有没有说出取舍，而不是停在两者都重要" },
+      { id: "close", name: "结论", hint: "时间到时，你有没有收成一句可以执行的建议" }
+    ];
+    const TIE = ["team", "close", "judge", "logic", "biz", "init"];
+    const SCORE_WORD = ["未做到", "部分做到", "做到"];
+    const KEY = "cityu-gb-mock-web-v1";
+
+    function emptyScores() {
+      return { biz: null, logic: null, team: null, init: null, judge: null, close: null };
+    }
+
+    const state = {
+      phase: "start",
+      part: "personal",
+      index: 0,
+      topic: 0,
+      cue: null,
+      running: false,
+      remaining: 20,
+      practiced: [],
+      notes: "",
+      scores: emptyScores()
+    };
+    let timerId = null;
+
+    function topic() { return TOPICS[state.topic]; }
+    function groupSteps() {
+      const t = topic();
+      return [
+        { role: "面试官", pill: "题目", seconds: 50, timed: true, note: "面试官给题目，Tiffany先开始。", line: t.q1 },
+        { role: "A 选手", pill: "A", seconds: 45, timed: true, note: "A 选手观点，Tiffany请针对A选手观点继续。", line: t.peerA },
+        { role: "B 选手", pill: "B", seconds: 45, timed: true, note: "B 选手观点，Tiffany请针对B选手观点继续。", line: t.peerB },
+        { role: "Tiffany", pill: "收尾", seconds: 40, timed: true, note: "", line: "Tiffany 收尾" }
+      ];
+    }
+    function list() { return state.part === "group" ? groupSteps() : PERSONAL; }
+    function current() { return list()[state.index]; }
+    function fmt(total) {
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return m + ":" + String(s).padStart(2, "0");
+    }
+    function followKey(pill) {
+      if (pill === "介绍" || pill === "城大" || pill === "挫折") return pill;
+      return "";
+    }
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify({ practiced: state.practiced, notes: state.notes }));
+    }
+    function load() {
+      try {
+        const data = JSON.parse(localStorage.getItem(KEY) || "null");
+        if (!data) return;
+        if (Array.isArray(data.practiced)) {
+          state.practiced = data.practiced.filter(function (n) { return Number.isInteger(n) && n >= 0 && n < TOPICS.length; });
+        }
+        if (typeof data.notes === "string") state.notes = data.notes;
+      } catch (err) { /* keep defaults */ }
+    }
+    function stopTimer() {
+      state.running = false;
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+    function resetClock() {
+      stopTimer();
+      state.remaining = current().seconds;
+    }
+    function show(phase) {
+      ["start", "live", "pick", "score"].forEach(function (name) {
+        document.getElementById("screen-" + name).hidden = name !== phase;
+      });
+    }
+    let startScrollToken = 0;
+    function begin() {
+      state.phase = "live";
+      state.part = "personal";
+      state.index = 0;
+      state.cue = null;
+      state.scores = emptyScores();
+      resetClock();
+      document.getElementById("screen-start").hidden = false;
+      document.getElementById("screen-live").hidden = false;
+      document.getElementById("screen-pick").hidden = true;
+      document.getElementById("screen-score").hidden = true;
+      renderLive();
+      const token = ++startScrollToken;
+      document.getElementById("screen-live").scrollIntoView({ behavior: "smooth", block: "start" });
+      const finish = function () {
+        if (token !== startScrollToken) return;
+        startScrollToken += 1;
+        if (state.phase !== "live") return;
+        document.getElementById("screen-start").hidden = true;
+        document.getElementById("screen-live").scrollIntoView({ behavior: "auto", block: "start" });
+      };
+      window.addEventListener("scrollend", finish, { once: true });
+      window.setTimeout(finish, 900);
+    }
+    function choose(index) {
+      state.topic = index;
+      state.phase = "live";
+      state.part = "group";
+      state.index = 0;
+      state.cue = null;
+      state.scores = emptyScores();
+      resetClock();
+      render();
+    }
+    function next() {
+      const items = list();
+      if (state.index < items.length - 1) {
+        state.index += 1;
+        state.cue = null;
+        resetClock();
+        render();
+        return;
+      }
+      state.cue = null;
+      stopTimer();
+      if (state.part === "personal") state.phase = "pick";
+      else state.phase = "score";
+      render();
+    }
+    function prev() {
+      if (state.phase === "pick") {
+        state.phase = "live";
+        state.part = "personal";
+        state.index = PERSONAL.length - 1;
+        state.cue = null;
+        resetClock();
+        render();
+        return;
+      }
+      if (state.index > 0) {
+        state.index -= 1;
+        state.cue = null;
+        resetClock();
+        render();
+        return;
+      }
+      if (state.part === "group") {
+        state.phase = "pick";
+        state.cue = null;
+        stopTimer();
+        render();
+      }
+    }
+    function armTimer() {
+      if (state.remaining === 0) state.remaining = current().seconds;
+      stopTimer();
+      state.running = true;
+      timerId = setInterval(function () {
+        if (state.remaining <= 1) {
+          state.remaining = 0;
+          stopTimer();
+        } else {
+          state.remaining -= 1;
+        }
+        renderClock();
+      }, 1000);
+      renderClock();
+    }
+    function renderClock() {
+      const timer = document.getElementById("timer");
+      if (!timer || state.phase !== "live") return;
+      const low = state.remaining === 0 || (state.running && state.remaining <= 10);
+      timer.textContent = fmt(state.remaining);
+      timer.className = low ? "timer is-warn" : "timer";
+      document.getElementById("timerCaption").textContent = state.remaining === 0 ? "时间到" : state.running ? "进行中" : "这一题";
+      const start = document.getElementById("start");
+      if (start) start.textContent = state.running ? "暂停" : state.remaining === 0 ? "再答一次" : "开始计时";
+      const banner = document.getElementById("banner");
+      if (state.remaining === 0 && !state.cue) {
+        banner.hidden = false;
+        banner.textContent = "时间到。用一句话收住，然后点下一步。";
+      } else if (!state.cue) {
+        banner.hidden = true;
+      }
+    }
+    function needsTimer(step) {
+      if (step.timed === true) return true;
+      return step.role !== "面试官说" || !!state.cue;
+    }
+    function renderLive() {
+      const step = current();
+      const spoken = state.cue || step.line;
+      const timed = needsTimer(step);
+      if (!timed) stopTimer();
+      document.getElementById("timer-box").hidden = !timed;
+      document.getElementById("keys-timer").hidden = !timed;
+      document.getElementById("role").textContent = state.cue ? "面试官追问" : step.role;
+      document.getElementById("clockLabel").textContent = state.part === "group"
+        ? "小组讨论 · " + (state.topic + 1) + " " + topic().short
+        : "个人提问 · " + step.pill;
+      document.getElementById("line").textContent = spoken;
+      const noteText = state.cue ? "用英文答这一句就停。答完点「回到这题」。" : step.note;
+      const note = document.getElementById("note");
+      note.hidden = !noteText;
+      note.textContent = noteText;
+      const listen = document.getElementById("listen");
+      listen.hidden = true;
+      const banner = document.getElementById("banner");
+      if (state.cue) {
+        banner.hidden = false;
+        banner.textContent = "面试官在追问你。用英文答一句就停。";
+      }
+      renderClock();
+
+      const follows = FOLLOWS.filter(function (item) { return item.for === followKey(step.pill); });
+      document.getElementById("follow-box").hidden = follows.length === 0;
+      const followBox = document.getElementById("follows");
+      followBox.replaceChildren();
+      follows.forEach(function (item) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "follow" + (state.cue === item.line ? " is-current" : "");
+        const when = document.createElement("b");
+        when.textContent = item.when;
+        const line = document.createElement("span");
+        line.textContent = item.line;
+        btn.append(when, line);
+        btn.addEventListener("click", function () {
+          state.cue = item.line;
+          render();
+        });
+        followBox.appendChild(btn);
+      });
+
+      const controls = document.getElementById("controls");
+      controls.replaceChildren();
+      function addBtn(label, className, onClick, disabled) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn" + (className ? " " + className : "");
+        btn.textContent = label;
+        btn.disabled = !!disabled;
+        btn.addEventListener("click", onClick);
+        controls.appendChild(btn);
+        return btn;
+      }
+      if (timed) {
+        const start = addBtn(state.running ? "暂停" : state.remaining === 0 ? "再答一次" : "开始计时", "primary", function () {
+          if (state.running) { stopTimer(); renderClock(); }
+          else armTimer();
+        });
+        start.id = "start";
+      }
+      addBtn("上一步", "", prev, state.part === "personal" && state.index === 0);
+      const atEnd = state.index === list().length - 1;
+      const groupNext = ["我答完了", "我答完了", "去收尾", "完成，去打分"];
+      const nextLabel = state.part === "personal"
+        ? (atEnd ? "去选题" : "下一步")
+        : groupNext[state.index];
+      addBtn(nextLabel, "primary", next);
+      if (state.cue) addBtn("回到这题", "", function () { state.cue = null; render(); });
+    }
+    function renderPick() {
+      const box = document.getElementById("topics");
+      box.replaceChildren();
+      TOPICS.forEach(function (item, i) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "topic";
+        const name = document.createElement("strong");
+        name.textContent = (i + 1) + " " + item.short;
+        if (state.practiced.indexOf(i) >= 0) {
+          const star = document.createElement("span");
+          star.className = "star";
+          star.textContent = "★";
+          star.setAttribute("aria-label", "已练");
+          name.append(" ", star);
+          btn.title = "已练";
+        }
+        const q = document.createElement("span");
+        q.className = "q";
+        q.textContent = item.q1;
+        btn.append(name, q);
+        btn.addEventListener("click", function () { choose(i); });
+        box.appendChild(btn);
+      });
+    }
+    function renderScore() {
+      const done = state.practiced.indexOf(state.topic) >= 0;
+      document.getElementById("score-topic").textContent = "这道题：" + (state.topic + 1) + " " + topic().short + "。" + topic().listen;
+      document.getElementById("mark").textContent = done ? "已标记练过" : "标记练过";
+      document.getElementById("mark").disabled = done;
+      const marked = DIMS.filter(function (dim) { return state.scores[dim.id] !== null; });
+      document.getElementById("sum").textContent = marked.length
+        ? "已打分 " + marked.reduce(function (sum, dim) { return sum + state.scores[dim.id]; }, 0) + " / " + (marked.length * 2)
+        : "";
+      const dims = document.getElementById("dims");
+      dims.replaceChildren();
+      DIMS.forEach(function (dim) {
+        const wrap = document.createElement("div");
+        wrap.className = "dim";
+        const title = document.createElement("strong");
+        title.textContent = dim.name;
+        const hint = document.createElement("p");
+        hint.textContent = dim.hint;
+        const pills = document.createElement("div");
+        pills.className = "pills";
+        SCORE_WORD.forEach(function (word, n) {
+          const pill = document.createElement("button");
+          pill.type = "button";
+          pill.className = "pill" + (state.scores[dim.id] === n ? " is-current" : "");
+          pill.textContent = word;
+          pill.addEventListener("click", function () {
+            state.scores[dim.id] = n;
+            render();
+          });
+          pills.appendChild(pill);
+        });
+        wrap.append(title, hint, pills);
+        dims.appendChild(wrap);
+      });
+      const debrief = document.getElementById("debrief");
+      debrief.replaceChildren();
+      if (marked.length) {
+        const worst = marked.slice().sort(function (a, b) {
+          const diff = state.scores[a.id] - state.scores[b.id];
+          if (diff !== 0) return diff;
+          return TIE.indexOf(a.id) - TIE.indexOf(b.id);
+        })[0];
+        const allStrong = marked.every(function (dim) { return state.scores[dim.id] === 2; });
+        debrief.className = allStrong ? "debrief ok" : "debrief";
+        const title = document.createElement("strong");
+        const bodyText = document.createElement("span");
+        if (allStrong) {
+          title.textContent = "六项都到位";
+          bodyText.textContent = "可以再选一道还没练过的讨论题。";
+        } else {
+          title.textContent = "只重练「" + worst.name + "」";
+          bodyText.textContent = "同一道题再走一遍小组讨论，专门练这一项。";
+        }
+        debrief.append(title, bodyText);
+      } else {
+        debrief.className = "";
+      }
+      const notes = document.getElementById("notes");
+      if (document.activeElement !== notes && notes.value !== state.notes) notes.value = state.notes;
+    }
+    function render() {
+      show(state.phase);
+      if (state.phase === "live") renderLive();
+      if (state.phase === "pick") renderPick();
+      if (state.phase === "score") renderScore();
+    }
+
+    document.getElementById("begin").addEventListener("click", begin);
+    document.getElementById("back-personal").addEventListener("click", prev);
+    document.getElementById("mark").addEventListener("click", function () {
+      if (state.practiced.indexOf(state.topic) >= 0) return;
+      state.practiced.push(state.topic);
+      save();
+      render();
+    });
+    document.getElementById("again").addEventListener("click", function () {
+      state.phase = "pick";
+      state.scores = emptyScores();
+      state.cue = null;
+      stopTimer();
+      render();
+    });
+    document.getElementById("restart").addEventListener("click", function () {
+      state.phase = "start";
+      state.part = "personal";
+      state.index = 0;
+      state.cue = null;
+      state.scores = emptyScores();
+      stopTimer();
+      render();
+    });
+    document.getElementById("notes").addEventListener("input", function (event) {
+      state.notes = event.target.value;
+      save();
+    });
+    document.addEventListener("keydown", function (event) {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === "TEXTAREA" || tag === "INPUT" || tag === "BUTTON") return;
+      if (state.phase === "start" && (event.code === "Space" || event.key === "Enter")) {
+        event.preventDefault();
+        begin();
+      } else if (state.phase === "live" && event.key === "ArrowRight") {
+        event.preventDefault();
+        next();
+      } else if (state.phase === "live" && event.key === "ArrowLeft") {
+        event.preventDefault();
+        prev();
+      } else if (state.phase === "live" && event.code === "Space" && needsTimer(current())) {
+        event.preventDefault();
+        if (state.running) { stopTimer(); renderClock(); }
+        else armTimer();
+      }
+    });
+
+    load();
+    render();
+  </script>
+</body>
+</html>
+
